@@ -2113,6 +2113,7 @@ static unsigned long isolate_lru_pages(unsigned long nr_to_scan,
 	unsigned long nr_skipped[MAX_NR_ZONES] = { 0, };
 	unsigned long skipped = 0;
 	unsigned long scan, total_scan, nr_pages;
+	unsigned long max_nr_skipped = 0;
 	LIST_HEAD(pages_skipped);
 #if defined(CONFIG_CONT_PTE_HUGEPAGE) && CONFIG_CONT_PTE_HUGEPAGE_LRU
 	bool chp_reclaim = !!(sc->gfp_mask & POOL_USER_ALLOC_MASK);
@@ -2130,25 +2131,12 @@ static unsigned long isolate_lru_pages(unsigned long nr_to_scan,
 		nr_pages = compound_nr(page);
 		total_scan += nr_pages;
 
-#if defined(CONFIG_CONT_PTE_HUGEPAGE) && CONFIG_CONT_PTE_HUGEPAGE_LRU
-		if ((chp_reclaim && !ContPteCMAHugePageHead(page)) ||
-		    (!chp_reclaim && ContPteCMAHugePageHead(page)) ||
-		    (chp_reclaim && !is_chp_lruvec(lruvec)) ||
-		    (!chp_reclaim && is_chp_lruvec(lruvec))) {
-			pr_err("@@@%s:%d comm:%s pid:%d nr_to_reclaim:%ld nr_scanned:%ld nr_reclaimed:%ld"
-			       "lruvec:%lx is_chp_lruvec:%d lru:%d  ContPteCMAHugePageHead:%d POOL_USER_ALLOC:%d @\n",
-			       __func__, __LINE__, current->comm, current->pid, sc->nr_to_reclaim, sc->nr_scanned,
-			       sc->nr_reclaimed, lruvec, is_chp_lruvec(lruvec), lru, ContPteCMAHugePageHead(page),
-			       chp_reclaim);
-			CHP_BUG_ON_EMERGENCY(1);
-		}
-
-		CHP_BUG_ON(chp_reclaim && sc->order != HPAGE_CONT_PTE_ORDER);
-#endif
-		if (page_zonenum(page) > sc->reclaim_idx ||
-				skip_cma(page, sc)) {
+		if (max_nr_skipped < SWAP_CLUSTER_MAX_SKIPPED &&
+		    (page_zonenum(page) > sc->reclaim_idx ||
+		     skip_cma(page, sc))) {
 			nr_skipped[page_zonenum(page)] += nr_pages;
 			move_to = &pages_skipped;
+			max_nr_skipped++;
 			goto move;
 		}
 
