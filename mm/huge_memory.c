@@ -17,6 +17,7 @@
 #include <linux/swap.h>
 #include <linux/shrinker.h>
 #include <linux/mm_inline.h>
+#include <linux/backing-dev.h>
 #include <linux/swapops.h>
 #include <linux/dax.h>
 #include <linux/khugepaged.h>
@@ -1669,6 +1670,25 @@ int zap_huge_pmd(struct mmu_gather *tlb, struct vm_area_struct *vma,
 			if (arch_needs_pgtable_deposit())
 				zap_deposited_table(tlb->mm, pmd);
 			add_mm_counter(tlb->mm, mm_counter_file(page), -HPAGE_PMD_NR);
+
+			if (pmd_present(orig_pmd) && pmd_dirty(orig_pmd)) {
+				set_page_dirty(page);
+				/*
+				 * The PMD was writable and file-backed. Flush
+				 * the pending TLB range before removing rmap, or
+				 * writeback can clean the page while another CPU
+				 * still writes through a stale TLB entry.
+				 */
+				if (!tlb->fullmm && vma->vm_file &&
+				    mapping_can_writeback(vma->vm_file->f_mapping))
+					tlb_flush_mmu_tlbonly(tlb);
+			}
+		}
+
+		/* Remove the rmap after transferring the dirty bit to the page. */
+		if (pmd_present(orig_pmd)) {
+			page_remove_rmap(page, true);
+			VM_BUG_ON_PAGE(page_mapcount(page) < 0, page);
 		}
 
 		spin_unlock(ptl);
