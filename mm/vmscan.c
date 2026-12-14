@@ -1743,6 +1743,12 @@ retry:
 			if (!ignore_references)
 				trace_android_vh_page_trylock_set(page);
 			try_to_unmap(page, flags);
+			/*
+			 * Flush deferred writable TLB entries before we could
+			 * drop the page lock and others could start writeback.
+			 */
+			if (PageDirty(page))
+				try_to_unmap_flush_dirty();
 #ifdef CONFIG_CONT_PTE_HUGEPAGE
 			/* don't struggle with doublemap cont_pte pages */
 			if ((ContPteHugePageHead(page) && ContPteHugePageDoubleMap(page)) || page_mapped(page)) {
@@ -1789,12 +1795,6 @@ retry:
 			if (!sc->may_writepage)
 				goto keep_locked;
 
-			/*
-			 * Page is dirty. Flush the TLB if a writable entry
-			 * potentially exists to avoid CPU writes after IO
-			 * starts and then write it out here.
-			 */
-			try_to_unmap_flush_dirty();
 			switch (pageout(page, mapping)) {
 			case PAGE_KEEP:
 				goto keep_locked;
