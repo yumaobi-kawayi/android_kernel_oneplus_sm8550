@@ -154,6 +154,7 @@ static int keyctl_pkey_params_get_2(const struct keyctl_pkey_params __user *_par
 		if (uparams.in_len  > info.max_data_size ||
 		    uparams.in2_len > info.max_sig_size)
 			return -EINVAL;
+		params->in2_len = uparams.in2_len;
 		break;
 	default:
 		BUG();
