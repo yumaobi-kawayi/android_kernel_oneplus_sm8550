@@ -1704,8 +1704,6 @@ INDIRECT_CALLABLE_DECLARE(struct dst_entry *ipv4_dst_check(struct dst_entry *,
  */
 int tcp_v4_do_rcv(struct sock *sk, struct sk_buff *skb)
 {
-	struct sock *rsk;
-
 	if (sk->sk_state == TCP_ESTABLISHED) { /* Fast path */
 		struct dst_entry *dst;
 
@@ -1735,23 +1733,24 @@ int tcp_v4_do_rcv(struct sock *sk, struct sk_buff *skb)
 		if (!nsk)
 			goto discard;
 		if (nsk != sk) {
+			/* tcp_child_process() consumes a reference. */
+			sock_hold(nsk);
 			if (tcp_child_process(sk, nsk, skb)) {
-				rsk = nsk;
+				sock_put(nsk);
 				goto reset;
 			}
+			sock_put(nsk);
 			return 0;
 		}
 	} else
 		sock_rps_save_rxhash(sk, skb);
 
-	if (tcp_rcv_state_process(sk, skb)) {
-		rsk = sk;
+	if (tcp_rcv_state_process(sk, skb))
 		goto reset;
-	}
 	return 0;
 
 reset:
-	tcp_v4_send_reset(rsk, skb);
+	tcp_v4_send_reset(sk, skb);
 discard:
 	kfree_skb(skb);
 	/* Be careful here. If this function gets more complicated and
@@ -2090,10 +2089,15 @@ process:
 		if (nsk == sk) {
 			reqsk_put(req);
 			tcp_v4_restore_cb(skb);
-		} else if (tcp_child_process(sk, nsk, skb)) {
-			tcp_v4_send_reset(nsk, skb);
-			goto discard_and_relse;
 		} else {
+			/* tcp_child_process() consumes a reference. */
+			sock_hold(nsk);
+			if (tcp_child_process(sk, nsk, skb)) {
+				tcp_v4_send_reset(nsk, skb);
+				sock_put(nsk);
+				goto discard_and_relse;
+			}
+			sock_put(nsk);
 			sock_put(sk);
 			return 0;
 		}
