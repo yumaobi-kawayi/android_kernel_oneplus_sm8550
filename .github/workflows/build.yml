@@ -42,6 +42,11 @@ jobs:
       - name: Configure Kernel (gki_defconfig + kalama_GKI.config)
         run: |
           export PATH="$PWD/toolchain/clang/bin:$PATH"
+          
+      - name: Configure Kernel (gki_defconfig + kalama_GKI.config)
+        run: |
+          export PATH="$PWD/toolchain/clang/bin:$PATH"
+          python3 -c 'import re,os,glob; [os.makedirs(os.path.dirname(m),exist_ok=True) or open(m,"a").close() for f in glob.glob("**/Kconfig*",recursive=True) for m in re.findall(r"source\s+\"(kernel/oplus[^\"]+)\"",open(f,errors="ignore").read()) if not os.path.exists(m)]'
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig
           ./scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/vendor/kalama_GKI.config
           ./scripts/config --file out/.config -d TRIM_UNUSED_KSYMS
