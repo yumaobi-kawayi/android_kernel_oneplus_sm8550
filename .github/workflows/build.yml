@@ -55,6 +55,7 @@ jobs:
       - name: Configure Kernel (gki_defconfig + kalama_GKI.config)
         run: |
           find . -xtype l -delete
+          rm -rf '$*'
 
           grep -rhE '^[[:space:]]*source[[:space:]]+"[^"]+"' . \
             --exclude-dir=.git --exclude-dir=out --exclude-dir=toolchain \
@@ -62,7 +63,12 @@ jobs:
             | sed -E 's/^[[:space:]]*source[[:space:]]+"([^"]+)".*/\1/' \
             | sort -u \
             | while IFS= read -r kcfg; do
-                if [ -n "$kcfg" ] && [ ! -e "$kcfg" ]; then
+                case "$kcfg" in
+                  ""|*\$*|/*|*../*)
+                    continue
+                    ;;
+                esac
+                if [ ! -e "$kcfg" ]; then
                   mkdir -p "$(dirname "$kcfg")"
                   : > "$kcfg"
                   echo "Created stub Kconfig: $kcfg"
