@@ -1106,7 +1106,7 @@ isolate_migratepages_block(struct compact_control_ext *cc_ext, unsigned long low
 
 #if defined(CONFIG_CONT_PTE_HUGEPAGE) && CONFIG_CONT_PTE_HUGEPAGE_LRU
 		if (ContPteCMAHugePageHead(page))
-			lruvec = mem_cgroup_chp_page_lruvec(page, pgdat);
+			lruvec = mem_cgroup_chp_page_lruvec(page, page_pgdat(page));
 		else
 #endif
 			lruvec = mem_cgroup_page_lruvec(page);
