@@ -29,10 +29,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison build-essential ccache cpio curl flex git kmod libelf-dev libssl-dev libncurses5-dev lz4 python3 rsync unzip wget zip zstd
 
-      - name: Download AOSP Clang (r487747c)
+      - name: Download Latest Clang Toolchain
         run: |
           mkdir -p toolchain/clang
-          wget -q https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r487747c.tar.gz -O clang.tar.gz
+          API_URL="https://api."
+          API_URL="${API_URL}https://github.com"
+          CLANG_URL=$(curl -s "$API_URL" | grep "browser_download_url" | grep "Clang-.*\.tar\.gz" | cut -d '"' -f 4 | head -n 1)
+          echo "Downloading: $CLANG_URL"
+          wget -q "$CLANG_URL" -O clang.tar.gz
           tar -xzf clang.tar.gz -C toolchain/clang
           rm -f clang.tar.gz
 
