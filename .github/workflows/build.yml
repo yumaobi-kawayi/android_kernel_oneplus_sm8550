@@ -40,8 +40,13 @@ jobs:
 
 
       - name: Configure Kernel (gki_defconfig + kalama_GKI.config)
+  
         run: |
           export PATH="$PWD/toolchain/clang/bin:$PATH"
+          find kernel -maxdepth 2 -name "oplus*" -xtype l -delete
+          grep -rh 'source "kernel/oplus' init/ kernel/ 2>/dev/null | sed -E 's/.*source "(kernel\/oplus[^"]+)".*/\1/' | sort -u | xargs -r -I{} sh -c 'mkdir -p "$(dirname "{}")" && touch "{}"'
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig
+
           
       - name: Configure Kernel (gki_defconfig + kalama_GKI.config)
         run: |
