@@ -683,7 +683,6 @@ err_out:
 		filemap_write_and_wait_range(inode->i_mapping, 0,
 							disk_link.len - 1);
 
-	}
 
 	if (!err && IS_DIRSYNC(dir))
 		err = f2fs_sync_fs(sbi->sb, 1);
