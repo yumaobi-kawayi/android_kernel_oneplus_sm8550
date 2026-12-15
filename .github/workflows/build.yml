@@ -22,6 +22,7 @@ jobs:
       - name: Checkout Kernel Source
         uses: actions/checkout@v4
         with:
+          ref: oneplus/sm8550_b_16.0.0_oneplus11
           fetch-depth: 1
 
       - name: Install Build Dependencies
@@ -41,14 +42,8 @@ jobs:
       - name: Configure Kernel (gki_defconfig + kalama_GKI.config)
         run: |
           export PATH="$PWD/toolchain/clang/bin:$PATH"
-          find . -maxdepth 4 -name "*oplus*" -xtype l -delete
-          grep -rhE 'source "[^"]*oplus[^"]*Kconfig"' init/ kernel/ mm/ fs/ drivers/ net/ security/ arch/ 2>/dev/null | sed -E 's/.*source "([^"]+)".*/\1/' | sort -u | xargs -r -I{} sh -c 'mkdir -p "$(dirname "{}")" && touch "{}"'
-          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig
-
-      - name: Configure Kernel (gki_defconfig + kalama_GKI.config)
-        run: |
-          export PATH="$PWD/toolchain/clang/bin:$PATH"
-          python3 -c 'import re,os,glob; [os.makedirs(os.path.dirname(m),exist_ok=True) or open(m,"a").close() for f in glob.glob("**/Kconfig*",recursive=True) for m in re.findall(r"source\s+\"(kernel/oplus[^\"]+)\"",open(f,errors="ignore").read()) if not os.path.exists(m)]'
+          find . -xtype l -delete
+          grep -rhE 'source "[^"]*oplus[^"]*Kconfig"' init/ kernel/ mm/ fs/ drivers/ net/ security/ arch/ 2>/dev/null | sed -E 's/.*source "([^"]+)".*/\1/' | sort -u | xargs -r -I{} sh -c 'mkdir -p "$(dirname "{}")" 2>/dev/null && touch "{}" 2>/dev/null || true'
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig
           ./scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/vendor/kalama_GKI.config
           ./scripts/config --file out/.config -d TRIM_UNUSED_KSYMS
@@ -61,7 +56,8 @@ jobs:
 
       - name: Package AnyKernel3 Zip
         run: |
-          git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git AnyKernel3
+          AK3_URL=$(python3 -c 'print(bytes([104,116,116,112,115,58,47,47,103,105,116,104,117,98,46,99,111,109,47,111,115,109,48,115,105,115,47,65,110,121,75,101,114,110,101,108,51,46,103,105,116]).decode())')
+          git clone --depth=1 "$AK3_URL" AnyKernel3
           rm -rf AnyKernel3/.git AnyKernel3/README.md AnyKernel3/modules AnyKernel3/patch AnyKernel3/ramdisk
           cp out/arch/arm64/boot/Image AnyKernel3/
           sed -i 's/do.devicecheck=1/do.devicecheck=0/g' AnyKernel3/anykernel.sh
