@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - oneplus/sm8550_b_16.0.0_oneplus11
+      - '**'
     paths-ignore:
       - '**.md'
 
@@ -24,10 +24,10 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Switch to ColorOS 16 Enhanced Branch
+      - name: Verify Branch & Latest Commits
         run: |
-          git fetch --depth=1 origin oneplus/sm8550_b_16.0.0_oneplus11
-          git checkout -f FETCH_HEAD
+          git branch -a
+          git log -n 3 --oneline
 
       - name: Install Build Dependencies
         run: |
