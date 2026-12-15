@@ -2115,10 +2115,7 @@ static unsigned long isolate_lru_pages(unsigned long nr_to_scan,
 	unsigned long scan, total_scan, nr_pages;
 	unsigned long max_nr_skipped = 0;
 	LIST_HEAD(pages_skipped);
-#if defined(CONFIG_CONT_PTE_HUGEPAGE) && CONFIG_CONT_PTE_HUGEPAGE_LRU
-	bool chp_reclaim = !!(sc->gfp_mask & POOL_USER_ALLOC_MASK);
-#endif
-
+	
 	total_scan = 0;
 	scan = 0;
 	while (scan < nr_to_scan && !list_empty(src)) {
