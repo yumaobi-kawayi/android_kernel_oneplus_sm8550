@@ -39,7 +39,7 @@ obj-$(CONFIG_OPLUS_TRACKPOINT_REPORT)	+= oplus/trackpoint/
 #endif /* OPLUS_TRACKPOINT_REPORT */
 
 #ifdef OPLUS_FEATURE_TP_BASIC
-obj-$(CONFIG_OPLUS_DEVICE_IFNO)  +=  oplus/device_info/
+#obj-$(CONFIG_OPLUS_DEVICE_IFNO)  +=  oplus/device_info/
 #endif /* OPLUS_FEATURE_TP_BASIC */
 
 #ifdef OPLUS_FEATURE_MIDAS
