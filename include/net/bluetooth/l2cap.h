@@ -795,6 +795,7 @@ enum {
 	FLAG_ECRED_RECONF_REQ_SENT,
 	FLAG_PENDING_SECURITY,
 	FLAG_HOLD_HCI_CONN,
+    FLAG_DEL,
 };
 
 /* Lock nesting levels for L2CAP channels. We need these because lockdep
