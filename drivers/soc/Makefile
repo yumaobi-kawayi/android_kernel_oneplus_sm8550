@@ -31,11 +31,11 @@ obj-$(CONFIG_PLAT_VERSATILE)	+= versatile/
 obj-y				+= xilinx/
 
 #ifdef OPLUS_FEATURE_MM_FEEDBACK
-obj-$(CONFIG_OPLUS_FEATURE_MM_FEEDBACK)	+= oplus/multimedia/
+#obj-$(CONFIG_OPLUS_FEATURE_MM_FEEDBACK)	+= oplus/multimedia/
 #endif /* OPLUS_FEATURE_MM_FEEDBACK */
 
 #ifdef OPLUS_TRACKPOINT_REPORT
-obj-$(CONFIG_OPLUS_TRACKPOINT_REPORT)	+= oplus/trackpoint/
+#obj-$(CONFIG_OPLUS_TRACKPOINT_REPORT)	+= oplus/trackpoint/
 #endif /* OPLUS_TRACKPOINT_REPORT */
 
 #ifdef OPLUS_FEATURE_TP_BASIC
@@ -43,41 +43,41 @@ obj-$(CONFIG_OPLUS_TRACKPOINT_REPORT)	+= oplus/trackpoint/
 #endif /* OPLUS_FEATURE_TP_BASIC */
 
 #ifdef OPLUS_FEATURE_MIDAS
-obj-$(CONFIG_OPLUS_FEATURE_MIDAS_GKI) += oplus/midas/
+#obj-$(CONFIG_OPLUS_FEATURE_MIDAS_GKI) += oplus/midas/
 #endif /*OPLUS_FEATURE_MIDAS*/
 
-obj-y                           += oplus/sensor/
+#obj-y                           += oplus/sensor/
 
 #ifdef CONFIG_OPLUS_SENSOR_CONSUMER_IR
-obj-$(CONFIG_OPLUS_SENSOR_CONSUMER_IR_CORE) += oplus/oplus_consumer_ir/
+#obj-$(CONFIG_OPLUS_SENSOR_CONSUMER_IR_CORE) += oplus/oplus_consumer_ir/
 #endif /* CONFIG_OPLUS_SENSOR_CONSUMER_IR */
 
 #ifdef OPLUS_FEATURE_DFT
-obj-y += oplus/dft/
+#obj-y += oplus/dft/
 #endif /* ifdef OPLUS_FEATURE_DFT */
 
 #ifdef OPLUS_FEATURE_BOOT
-obj-y += oplus/boot/
+#obj-y += oplus/boot/
 #endif /* OPLUS_FEATURE_BOOT */
 
 #ifdef OPLUS_FEATURE_DFR
-obj-y += oplus/dfr/
+#obj-y += oplus/dfr/
 #endif /* OPLUS_FEATURE_DFR */
 
 #ifdef OPLUS_FEATURE_MDMFEATURE
-obj-$(CONFIG_OPLUS_FEATURE_MDMFEATURE)     += oplus/mdmfeature/
+#obj-$(CONFIG_OPLUS_FEATURE_MDMFEATURE)     += oplus/mdmfeature/
 #endif /*OPLUS_FEATURE_MDMFEATURE*/
 
 #ifdef OPLUS_FEATURE_MODEM_MINIDUMP
-obj-$(CONFIG_OPLUS_FEATURE_RECORD_MDMRST)     += oplus/mdmrst/
+#obj-$(CONFIG_OPLUS_FEATURE_RECORD_MDMRST)     += oplus/mdmrst/
 #endif /*OPLUS_FEATURE_MODEM_MINIDUMP*/
 
 #ifdef OPLUS_FREEZE_DEBUG
-obj-$(CONFIG_OPLUS_FREEZE_DEBUG)     += oplus/power/freeze_debug/
+#obj-$(CONFIG_OPLUS_FREEZE_DEBUG)     += oplus/power/freeze_debug/
 #endif /* OPLUS_FREEZE_DEBUG */
 
 #ifdef OPLUS_SUBSYS_SLEEP_MONITOR
-obj-$(CONFIG_OPLUS_SUBSYS_SLEEP_MONITOR)     += oplus/power/subsys_sleep_monitor/
+#obj-$(CONFIG_OPLUS_SUBSYS_SLEEP_MONITOR)     += oplus/power/subsys_sleep_monitor/
 #endif /* OPLUS_SUBSYS_SLEEP_MONITOR */
 
-obj-y     += oplus/storage/
+#obj-y     += oplus/storage/
