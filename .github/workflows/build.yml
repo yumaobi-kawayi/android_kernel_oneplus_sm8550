@@ -42,16 +42,20 @@ jobs:
           wget -q "$CLANG_URL" -O clang.tar.gz
           tar -xzf clang.tar.gz -C toolchain/clang
           rm -f clang.tar.gz
-          CLANG_BIN=$(find "$PWD/toolchain/clang" -name clang -type f -executable | head -n1 | xargs dirname)
+          ls -la toolchain/clang
+          CLANG_BIN=$(find "$PWD/toolchain/clang" -name 'clang*' -type f -executable | head -n1 | xargs -r dirname)
+          if [ -z "$CLANG_BIN" ]; then
+            echo "No executable clang* found; listing binaries under toolchain/clang:"
+            find "$PWD/toolchain/clang" -maxdepth 4 -type f | head -n 40
+            exit 1
+          fi
           echo "CLANG_BIN=$CLANG_BIN"
           echo "$CLANG_BIN" >> "$GITHUB_PATH"
 
       - name: Configure Kernel (gki_defconfig + kalama_GKI.config)
         run: |
-          # 清理全目录悬空软链接（如指向外部 vendor/oplus 的损坏链接）
           find . -xtype l -delete
 
-          # 自动补全全仓所有缺失的 source Kconfig（含 oplus、kernelFwUpdate 等）
           grep -rhE '^[[:space:]]*source[[:space:]]+"[^"]+"' . \
             --exclude-dir=.git --exclude-dir=out --exclude-dir=toolchain \
             2>/dev/null \
@@ -70,7 +74,6 @@ jobs:
           ./scripts/config --file out/.config -d TRIM_UNUSED_KSYMS
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
 
-          # 核对 BBR 相关配置是否生效
           grep -E 'CONFIG_TCP_CONG_BBR|CONFIG_DEFAULT_BBR|CONFIG_DEFAULT_TCP_CONG' out/.config || true
 
       - name: Compile Kernel Image
